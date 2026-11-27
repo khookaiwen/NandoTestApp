@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: nandos-flame-grill
+    runtime: python
+    plan: free
+    buildCommand: ""
+    startCommand: python server.py
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHONUNBUFFERED
+        value: "1"

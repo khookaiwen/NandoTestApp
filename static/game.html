@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Nando's Flame Grill Challenge</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body class="page-game">
+  <header class="topbar">
+    <a href="/order.html" class="back-link">← Order Status</a>
+    <div class="brand-compact">🔥 Flame Grill</div>
+    <div id="headerRoomBadge" class="pill pill-muted hidden"></div>
+  </header>
+
+  <main class="container">
+    <div id="errorBanner" class="error-banner hidden" role="alert"></div>
+
+    <!-- SCREEN 1: SETUP / JOIN -->
+    <section id="screenSetup" class="screen">
+      <div class="card">
+        <div class="hero-emblem">🍗🔥</div>
+        <h1 id="setupTitle">Flame Grill Challenge</h1>
+        <p id="setupSubtitle" class="muted">
+          Cook 3 mystery rounds under the smoke. Closest average time deviation wins the restaurant crown!
+        </p>
+
+        <!-- Host Setup Form -->
+        <div id="hostSetupBox">
+          <div class="form-group">
+            <label for="setupRestaurant">Restaurant</label>
+            <select id="setupRestaurant" class="input"></select>
+          </div>
+          <div class="form-group">
+            <label for="hostNickname">Your Nickname (Host)</label>
+            <input id="hostNickname" class="input" type="text" maxlength="20" placeholder="e.g. Alex" />
+          </div>
+          <div class="form-group">
+            <label for="groupNameInput">Table / Group Name</label>
+            <div class="input-with-btn">
+              <input id="groupNameInput" class="input" type="text" maxlength="32" placeholder="e.g. Extra Hot Squad" />
+              <button id="randomGroupBtn" type="button" class="btn btn-secondary" title="Randomize group name">🎲</button>
+            </div>
+          </div>
+
+          <div class="stack-actions">
+            <button id="createLobbyBtn" type="button" class="btn btn-primary btn-lg btn-block">
+              👥 Create Table Lobby
+            </button>
+            <button id="playSoloBtn" type="button" class="btn btn-accent btn-block">
+              🍗 Play Solo Now
+            </button>
+          </div>
+
+          <div class="divider-row"><span>or joining a friend's table?</span></div>
+          <button id="showJoinFormBtn" type="button" class="btn btn-ghost btn-block">
+            Have a Room Code? Join Table
+          </button>
+        </div>
+
+        <!-- Friend Join Form -->
+        <div id="friendJoinBox" class="hidden">
+          <div class="form-group">
+            <label for="joinRoomCode">Room Code</label>
+            <input id="joinRoomCode" class="input input-code" type="text" maxlength="8" placeholder="e.g. A7K2M" />
+          </div>
+          <div class="form-group">
+            <label for="joinNickname">Your Nickname</label>
+            <input id="joinNickname" class="input" type="text" maxlength="20" placeholder="e.g. Sam" />
+          </div>
+          <div class="stack-actions">
+            <button id="joinRoomBtn" type="button" class="btn btn-primary btn-lg btn-block">
+              Join Table Grill
+            </button>
+            <button id="backToHostBtn" type="button" class="btn btn-ghost btn-block">
+              ← Host a New Table Instead
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCREEN 2: MULTIPLAYER LOBBY -->
+    <section id="screenLobby" class="screen hidden">
+      <div class="card">
+        <div class="lobby-header">
+          <div>
+            <span id="lobbyRestaurant" class="pill pill-warm">Nando's Soho</span>
+            <h2 id="lobbyGroupName">Table Name</h2>
+          </div>
+          <div class="room-code-box">
+            <span class="meta-label">ROOM</span>
+            <strong id="lobbyRoomCode">-----</strong>
+          </div>
+        </div>
+
+        <div class="qr-panel">
+          <div class="qr-wrap">
+            <img id="lobbyQrImg" alt="Scan QR to join table" />
+            <div id="lobbyQrFallback" class="qr-fallback hidden">
+              <div class="meta-label">Join Code</div>
+              <div id="qrFallbackCode" class="qr-fallback-code">-----</div>
+            </div>
+          </div>
+          <div class="qr-info">
+            <p class="muted-sm">
+              Tell the table: <strong>"Scan to join our grill!"</strong> Everyone plays the same 3 mystery rounds.
+            </p>
+            <div class="qr-actions">
+              <button id="copyLinkBtn" type="button" class="btn btn-secondary btn-sm">📋 Copy Join Link</button>
+              <button id="openFriendTabBtn" type="button" class="btn btn-ghost btn-sm">＋ Open Friend Tab</button>
+            </div>
+            <div id="copyFeedback" class="copy-feedback hidden">Link copied!</div>
+          </div>
+        </div>
+
+        <div class="roster-section">
+          <div class="section-head">
+            <h3>Players at Table (<span id="lobbyPlayerCount">1</span>/8)</h3>
+          </div>
+          <ul id="lobbyPlayerList" class="player-list"></ul>
+        </div>
+
+        <div id="hostStartWrap" class="hidden">
+          <button id="startGameBtn" type="button" class="btn btn-primary btn-lg btn-block">
+            🔥 Start Game (1 Player)
+          </button>
+        </div>
+        <div id="guestWaitWrap" class="wait-banner hidden">
+          Waiting for the Host to fire up the grill...
+        </div>
+      </div>
+    </section>
+
+    <!-- SCREEN 3: HOW TO PLAY -->
+    <section id="screenHowToPlay" class="screen hidden">
+      <div class="card center-card">
+        <span class="pill pill-warm">How to Play</span>
+        <h2>Trust Your Gut Behind the Smoke</h2>
+        <div class="rules-grid">
+          <div class="rule-item">
+            <span class="rule-num">1</span>
+            <div>
+              <strong>3 Rounds · 10s Each</strong>
+              <p>A secret Perfect window spawns randomly between 4.00s and 8.50s each round.</p>
+            </div>
+          </div>
+          <div class="rule-item">
+            <span class="rule-num">2</span>
+            <div>
+              <strong>Smoke Hides the Chicken</strong>
+              <p>Tap <strong>PULL OFF GRILL</strong> once when you think it's ready. No peeks until 10s!</p>
+            </div>
+          </div>
+          <div class="rule-item">
+            <span class="rule-num">3</span>
+            <div>
+              <strong>Golf Scoring (Lowest Wins)</strong>
+              <p>Perfect = 0.00s · Raw / Burnt = +5.00s. Your table's average enters the leaderboard!</p>
+            </div>
+          </div>
+        </div>
+        <p class="countdown-note">Starting in <strong id="howToCountdown">6</strong>s...</p>
+        <button id="skipHowToBtn" type="button" class="btn btn-primary btn-block hidden">
+          Start Now →
+        </button>
+      </div>
+    </section>
+
+    <!-- SCREEN 4: COUNTDOWN -->
+    <section id="screenCountdown" class="screen hidden">
+      <div class="card center-card countdown-card">
+        <div id="countdownRoundBadge" class="pill pill-warm">Round 1 of 3</div>
+        <div id="countdownNumber" class="big-countdown">3</div>
+        <p class="muted">Get ready to cook...</p>
+      </div>
+    </section>
+
+    <!-- SCREEN 5: ACTIVE GRILL -->
+    <section id="screenActiveGrill" class="screen hidden">
+      <div class="card grill-card">
+        <div class="grill-top">
+          <span id="grillRoundBadge" class="pill pill-warm">Round 1 of 3</span>
+          <span id="grillTapProgress" class="pill pill-muted">0 / 1 pulled</span>
+        </div>
+
+        <div class="grill-chamber">
+          <div class="smoke-layer">
+            <span class="smoke-plume p1"></span>
+            <span class="smoke-plume p2"></span>
+            <span class="smoke-plume p3"></span>
+            <span class="smoke-plume p4"></span>
+            <span class="smoke-plume p5"></span>
+          </div>
+          <div class="chamber-overlay">
+            <div class="chamber-icon">🍗</div>
+            <div id="grillTimer" class="grill-timer">0.00s</div>
+            <div class="chamber-caption">Smoker lid closed · 10.00s max</div>
+          </div>
+          <div class="ember-bed"></div>
+        </div>
+
+        <button id="pullGrillBtn" type="button" class="btn-pull">
+          🔥 PULL OFF GRILL!
+        </button>
+
+        <div id="pulledSuspenseBox" class="suspense-box hidden">
+          <strong id="pulledAtText">Pulled at 0.00s!</strong>
+          <span>Lid stays shut until 10.00s — no peeking or callouts!</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCREEN 6: ROUND REVEAL -->
+    <section id="screenReveal" class="screen hidden">
+      <div class="card">
+        <div class="reveal-header">
+          <span id="revealRoundBadge" class="pill pill-warm">Round 1 Reveal</span>
+          <span id="revealAutoTimer" class="muted-sm">Next in 15s</span>
+        </div>
+
+        <div id="myRevealHero" class="reveal-hero">
+          <div id="myStageBadge" class="stage-badge">PERFECT!</div>
+          <div id="myStageScore" class="reveal-score">+0.00s</div>
+          <div id="myStageDetail" class="muted-sm">Tapped at 5.00s · Target center 5.00s</div>
+        </div>
+
+        <div class="target-bar-section">
+          <div class="target-bar-labels">
+            <span>0.00s</span>
+            <span id="revealCenterLabel">Perfect: 4.50s – 5.50s</span>
+            <span>10.00s</span>
+          </div>
+          <div id="targetBarTrack" class="target-bar-track"></div>
+          <div id="targetMarkersLayer" class="target-markers-layer"></div>
+        </div>
+
+        <div class="section-head">
+          <h3>Table Round Results</h3>
+          <span id="roundTableAvg" class="pill pill-muted">Avg: 0.00s</span>
+        </div>
+        <ul id="revealResultsList" class="results-list"></ul>
+
+        <button id="nextRoundBtn" type="button" class="btn btn-primary btn-lg btn-block hidden">
+          Next Round →
+        </button>
+        <div id="guestRevealWait" class="wait-banner hidden">
+          Waiting for Host (or auto-advancing)...
+        </div>
+      </div>
+    </section>
+
+    <!-- SCREEN 7: FINAL PODIUM & RESTAURANT LEADERBOARD -->
+    <section id="screenPodium" class="screen hidden">
+      <div class="card podium-hero">
+        <span id="podiumRestaurantPill" class="pill pill-warm">Nando's Soho</span>
+        <h2 id="podiumGroupTitle">Table Complete!</h2>
+        <div class="group-score-display">
+          <span class="meta-label">Table Average Score</span>
+          <strong id="podiumGroupScore">0.00s</strong>
+          <span id="podiumGroupRank" class="rank-callout">Ranked #1 on the Restaurant Leaderboard!</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>🏆 Table Podium</h3>
+        <ul id="podiumList" class="results-list"></ul>
+      </div>
+
+      <div class="card">
+        <div class="section-head">
+          <h3 id="leaderboardHeading">Restaurant Leaderboard</h3>
+          <span class="muted-sm">Lowest avg wins</span>
+        </div>
+        <div id="leaderboardList" class="leaderboard-list"></div>
+      </div>
+
+      <div class="podium-actions">
+        <a href="/order.html" class="btn btn-secondary btn-block">← Back to Order Status</a>
+        <button id="playAgainBtn" type="button" class="btn btn-primary btn-block">🔥 New Game</button>
+      </div>
+    </section>
+  </main>
+
+  <script src="/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nando's — Order Confirmed</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body class="page-order">
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-flame">🔥</span>
+      <div>
+        <div class="brand-title">Nando's</div>
+        <div class="brand-sub">Order Confirmation</div>
+      </div>
+    </div>
+    <span class="pill pill-live">Kitchen Firing</span>
+  </header>
+
+  <main class="container">
+    <section class="card order-hero">
+      <div class="check-badge">✓ Order Confirmed</div>
+      <h1>Thanks! Your PERi-PERi is on the grill.</h1>
+      <p class="muted">Sit tight at your table or watch the kitchen queue while our grillers work their magic.</p>
+
+      <div class="order-meta">
+        <div>
+          <span class="meta-label">Order Receipt ID</span>
+          <strong id="orderRefDisplay">#ND-4829</strong>
+        </div>
+        <div>
+          <span class="meta-label">Est. Prep Time</span>
+          <strong>12–15 mins</strong>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="restaurantSelect">Restaurant Location</label>
+        <select id="restaurantSelect" class="input"></select>
+      </div>
+
+      <div class="receipt-box">
+        <div class="receipt-row">
+          <span>1× 1/2 PERi-PERi Chicken (Hot)</span>
+          <span>£11.75</span>
+        </div>
+        <div class="receipt-row">
+          <span>1× PERi-Salted Chips (Large)</span>
+          <span>£4.95</span>
+        </div>
+        <div class="receipt-row">
+          <span>1× Halloumi Sticks &amp; Dip</span>
+          <span>£4.75</span>
+        </div>
+        <div class="receipt-divider"></div>
+        <div class="receipt-row receipt-total">
+          <span>Total Paid</span>
+          <span>£21.45</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="card game-promo-card">
+      <div class="promo-tag">NEW POST-ORDER MINI-GAME</div>
+      <h2>🔥 Wait for your food? Play the Flame Grill Challenge!</h2>
+      <p>
+        Pull the chicken off the smoky grill at the exact secret moment across 3 rounds.
+        Play solo or scan with your table — lowest average deviation tops your restaurant's leaderboard!
+      </p>
+      <a id="playGameBtn" href="/game.html" class="btn btn-primary btn-lg btn-block">
+        🔥 Launch Flame Grill Challenge
+      </a>
+      <p class="promo-footnote">Opens the standalone web game app · 3 rounds · ~45 seconds</p>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      const orderNum = "ND-" + Math.floor(1000 + Math.random() * 9000);
+      const orderDisplay = document.getElementById("orderRefDisplay");
+      const select = document.getElementById("restaurantSelect");
+      const playBtn = document.getElementById("playGameBtn");
+      orderDisplay.textContent = "#" + orderNum;
+
+      function updateLink() {
+        const restaurant = encodeURIComponent(select.value || "Nando's Soho");
+        const order = encodeURIComponent(orderNum);
+        playBtn.href = `/game.html?restaurant=${restaurant}&order=${order}`;
+      }
+
+      fetch("/api/config")
+        .then((r) => r.json())
+        .then((cfg) => {
+          const list = cfg.restaurants || ["Nando's Soho"];
+          select.innerHTML = "";
+          list.forEach((name) => {
+            const opt = document.createElement("option");
+            opt.value = name;
+            opt.textContent = name;
+            select.appendChild(opt);
+          });
+          updateLink();
+        })
+        .catch(() => {
+          const opt = document.createElement("option");
+          opt.value = "Nando's Soho";
+          opt.textContent = "Nando's Soho";
+          select.appendChild(opt);
+          updateLink();
+        });
+
+      select.addEventListener("change", updateLink);
+    })();
+  </script>
+</body>
+</html>
